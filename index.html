@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gallery Viewer</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #000;
+    color: white;
+}
+
+/* Top bar */
+.header {
+    padding: 10px;
+    text-align: center;
+    background: #111;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+/* Upload */
+input {
+    margin-top: 10px;
+}
+
+/* Grid */
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 5px;
+}
+
+.gallery img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+/* Viewer */
+.viewer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.viewer img {
+    max-width: 100%;
+    max-height: 100%;
+    transition: transform 0.2s ease;
+}
+
+/* Close button */
+.close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 30px;
+    cursor: pointer;
+}
+</style>
+
+</head>
+<body>
+
+<div class="header">
+    <h2>📸 My Gallery</h2>
+    <input type="file" id="upload" multiple accept="image/*">
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+<div class="viewer" id="viewer">
+    <span class="close" onclick="closeViewer()">✖</span>
+    <img id="viewImg">
+</div>
+
+<script>
+const upload = document.getElementById("upload");
+const gallery = document.getElementById("gallery");
+const viewer = document.getElementById("viewer");
+const viewImg = document.getElementById("viewImg");
+
+let scale = 1;
+
+// Upload images
+upload.addEventListener("change", function () {
+    const files = Array.from(this.files);
+
+    files.forEach(file => {
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+            const img = document.createElement("img");
+            img.src = e.target.result;
+
+            img.onclick = () => openViewer(img.src);
+
+            gallery.appendChild(img);
+        };
+
+        reader.readAsDataURL(file);
+    });
+});
+
+// Open viewer
+function openViewer(src) {
+    viewer.style.display = "flex";
+    viewImg.src = src;
+    scale = 1;
+    viewImg.style.transform = "scale(1)";
+}
+
+// Close viewer
+function closeViewer() {
+    viewer.style.display = "none";
+}
+
+// Zoom with scroll
+viewer.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    scale += e.deltaY * -0.001;
+
+    scale = Math.min(Math.max(1, scale), 5); // limit zoom
+    viewImg.style.transform = `scale(${scale})`;
+});
+
+// Double click zoom
+viewImg.addEventListener("dblclick", () => {
+    scale = scale === 1 ? 2 : 1;
+    viewImg.style.transform = `scale(${scale})`;
+});
+</script>
+
+</body>
+</html>
